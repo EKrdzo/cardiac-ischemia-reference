@@ -10,6 +10,13 @@ step, no network calls, no dependencies: the file carries its own data, model we
 scripts, so it works offline and can be emailed as an attachment. Saved locally it stays fully
 functional forever.
 
+Sections 1–8 read the file and compute; section 9 ships a predictive artefact; **section 10 reports
+the analysis notebook** in which the project's conclusions were actually drawn. Those are three
+different kinds of statement and the page keeps them apart on purpose — the two modelling sections
+in particular report two different pipelines, and the page prints the protocol difference wherever
+their numbers sit near each other, because a gap between 0.851 and 0.8693 explained is information
+and a gap left unexplained is a contradiction waiting to be found by someone else.
+
 ## The trained model (section 9)
 
 Section 9 carries the artefact produced by the companion PyTorch pipeline — 3,905 weights, the
@@ -51,10 +58,46 @@ are printed alongside, where a linear model proves competitive. The page draws t
 than shielding the network from it, and it quotes the cross-validated interval rather than the
 favourable split, on the grounds that only one of the two survives being asked a different question.
 
+## The analysis notebook (section 10)
+
+Section 10 is not a summary written from memory of a notebook. `build_notebook_results.py` reads the
+executed notebook — `Project_V3/Project_Cardiac_Final_v2.ipynb`, 32 code cells, one session, zero
+errors — matches each reported figure out of its printed output by a named pattern, and stores the
+value together with the substring it matched and the verbatim block it came from. Every card in the
+section folds open onto those blocks, so any figure on screen can be checked against the line that
+produced it without leaving the page or trusting this README.
+
+The extractor refuses rather than guesses: an unexecuted cell, an error output, a missing run-record,
+a cohort count that disagrees with the embedded records, a pattern that matches twice or not at all, a
+figure over budget — each aborts the build and names the cell. `build_page.py` then re-checks the
+recorded notebook hash against the notebook on disk, so the section cannot publish figures from a run
+that no longer exists. If the artefact is simply absent, the section says so in every card instead of
+printing an empty table a reader might mistake for a null result.
+
+What it reports, and the two things worth knowing before reading the numbers:
+
+* **The four invalid-reading flags are model inputs there, not leaks.** The flag for a cholesterol
+  recorded as 0 (172 of 918 records) outranks the cholesterol measurement itself in every supervised
+  ranking the notebook applies — rank 2 of 15 by LDA coefficients, 6 of 15 by mutual information, 3 of
+  15 by mean permutation importance across 100 network runs, where the measurement sits at 13, 11 and
+  9. The other three flags stay honest nulls. The page's own recount of all four counts from the
+  embedded CSV is printed beside the notebook's, and §6's related flag is deliberately *not* the same
+  predicate — it marks anything under 100 (173 records), and the page prints both counts rather than
+  merging them.
+* **The classifier is not where the signal is**, and the notebook says so with its own baselines: a
+  regularised logistic regression (0.885 balanced accuracy) finishes ahead of its network (0.866 ±
+  0.013), both well above the 0.500 floor, and the feature-selection result was a statistical tie
+  broken by parsimony — the tied sets differ by 0.037 on 184 test patients, about seven people.
+
+Section 9 and section 10 are therefore not rival estimates of one quantity: one is an interval over
+all 918 records for the deployed artefact, the other a 550/184/184 protocol for a feature study in a
+different framework. Both are printed. Neither is reconciled into a third number that neither run
+produced.
+
 ## Getting around it
 
 A contents bar sits under the masthead and stays there while you scroll, marking which section you
-are in. Its twelve links are the twelve section headings — it is a list of anchors, not a new way of
+are in. Its thirteen links are the thirteen section headings — it is a list of anchors, not a new way of
 organising the page — and it measures its own height so a jump lands below it rather than behind it.
 
 Any **dotted label carries a definition**: the twelve columns in the section 9 form, the feature chips
@@ -72,7 +115,7 @@ Every external claim on the page carries a numbered reference. Each identifier (
 DOI) was resolved by lookup and the supporting passage read before the claim was kept; the
 reference list prints what each source is being used for. A claim that could not be resolved
 that way is **not** quietly dropped or softened — it prints as an endnote with the reason it
-fell short, and section 11 lists the figures and claims that were withdrawn during preparation
+fell short, and section 13 lists the figures and claims that were withdrawn during preparation
 instead of reworded. Figures computed from the embedded records need no citation and reproduce
 from the data in the file.
 
